@@ -108,25 +108,31 @@ body.touch #help{bottom:260px;font-size:16px}
  #bars{grid-template-columns:auto 1fr auto 1fr;font-size:13px;gap:3px 8px;margin-bottom:10px}#bars i u{height:8px}#pick .btn{min-height:46px;padding:8px 14px;font-size:17px}body.picking .tools{right:auto;left:16px}
  .mid .in{padding:10px 20px 16px}.mid h2{font-size:23px}#prize{margin:0 0 6px;font-size:15px}#board{margin-bottom:10px;font-size:15px}#board li{padding:0 8px}#board img{height:28px}.two .btn{min-height:44px;padding:6px}}
 @media (prefers-reduced-motion:reduce){#big.hit,#item.has{animation:none}#lines{display:none}}
+html:lang(ja),html:lang(ja) body{font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;word-break:auto-phrase}
+@media (max-height:520px){#grid.five{grid-template-columns:repeat(5,1fr);gap:4px}#grid.five .opt img{aspect-ratio:1.5}}
+@media (max-width:760px),(max-aspect-ratio:1/1){#bars{grid-template-columns:auto 1fr auto 1fr;gap:5px 8px}}
+@media (max-width:760px),(max-aspect-ratio:1/1),(max-height:520px){#bars i+span+span{grid-column:span 3}}
+html:lang(ja) #D{font-size:17px;padding:0;white-space:nowrap}html:lang(ja) #item{white-space:nowrap}html:lang(ja) body.touch #item{font-size:14px}
+@media (max-height:520px){html:lang(ja) body.touch #item{font-size:12px}}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas><div id="lines"></div>
 <div id="says"></div>
 <div id="hud" hidden>
- <div id="rank" class="ol">第<b id="rankN">1</b>名</div><div id="lap" class="ol"></div><canvas id="map" width="340" height="340"></canvas>
+ <div id="rank" class="ol"><span data-t="rankA"></span><b id="rankN">1</b><span data-t="rankB"></span></div><div id="lap" class="ol"></div><canvas id="map" width="340" height="340"></canvas>
  <div id="speed" class="ol"><b id="spd">0</b> km/h</div>
- <button id="L" class="pad" aria-label="左轉"><svg viewBox="0 0 24 24"><path d="M17 3L5 12l12 9z" fill="#fff"/></svg></button>
- <button id="R" class="pad" aria-label="右轉"><svg viewBox="0 0 24 24"><path d="M7 3l12 9-12 9z" fill="#fff"/></svg></button>
- <button id="D" class="pad">甩尾</button>
- <button id="item" aria-label="使用道具"></button>
+ <button id="L" class="pad" data-label="left"><svg viewBox="0 0 24 24"><path d="M17 3L5 12l12 9z" fill="#fff"/></svg></button>
+ <button id="R" class="pad" data-label="right"><svg viewBox="0 0 24 24"><path d="M7 3l12 9-12 9z" fill="#fff"/></svg></button>
+ <button id="D" class="pad" data-t="drift"></button>
+ <button id="item" data-label="use"></button>
 </div>
-<div class="tools"><button id="mute">關聲音</button><button id="pauseB" hidden>暫停</button></div>
+<div class="tools"><button id="lang"></button><button id="mute"></button><button id="pauseB" data-t="pause" hidden></button></div>
 <div id="big" hidden></div><div id="msg" role="status" hidden></div><div id="help" hidden></div>
-<section id="title" hidden><h1><span>慢慢來，</span><span><b>比較快</b></span></h1><p>里長盃敬老競速大賽</p><button id="go" class="btn">報名參賽</button></section>
-<section id="pick" class="panel" hidden><div class="in"><h2 id="pickT"></h2><div id="grid"></div><div id="who"></div><p id="desc"></p><div id="bars"></div><div class="row"><button id="back" class="btn soft">上一步</button><button id="next" class="btn"></button></div></div></section>
-<div id="pause" class="mid" role="dialog" aria-modal="true" hidden><div class="panel"><div class="in"><h2>喝口茶，休息一下</h2><p id="prize2"></p><div class="two"><button id="quit" class="btn soft">換人換車</button><button id="resume" class="btn">繼續比賽</button></div></div></div></div>
-<div id="end" class="mid" hidden><div class="panel"><div class="in"><h2 id="endT"></h2><p id="prize"></p><ol id="board"></ol><div class="two"><button id="change" class="btn soft">換人換車</button><button id="again" class="btn">再比一次</button></div></div></div></div>
+<section id="title" hidden><h1><span data-t="title1"></span><span><b data-t="title2"></b></span></h1><p data-t="cup"></p><button id="go" class="btn" data-t="go"></button></section>
+<section id="pick" class="panel" hidden><div class="in"><h2 id="pickT"></h2><div id="grid"></div><div id="who"></div><p id="desc"></p><div id="bars"></div><div class="row"><button id="back" class="btn soft" data-t="back"></button><button id="next" class="btn"></button></div></div></section>
+<div id="pause" class="mid" role="dialog" aria-modal="true" hidden><div class="panel"><div class="in"><h2 data-t="rest"></h2><p id="prize2"></p><div class="two"><button id="quit" class="btn soft" data-t="change"></button><button id="resume" class="btn" data-t="resume"></button></div></div></div></div>
+<div id="end" class="mid" hidden><div class="panel"><div class="in"><h2 id="endT"></h2><p id="prize"></p><ol id="board"></ol><div class="two"><button id="change" class="btn soft" data-t="change"></button><button id="again" class="btn" data-t="again"></button></div></div></div></div>
 <div id="fatal" hidden></div>
 <script type="module">
 /* ===== 可調整的數字 ===== */
@@ -184,9 +190,63 @@ const LINES = {
   bump: ['擠什麼擠！', '駕照誰給你的！', '看路啦！'], block: ['神明有保佑！'],
 };
 
+/* ===== 語言：中文／日文。網址加 ?lang=ja 或 ?lang=zh 可指定；街上的招牌是台灣街景，兩種語言都保留中文 ===== */
+const TEXT = {
+  zh: {
+    html: 'zh-Hant-TW', other: '日本語', doc: '慢慢來，比較快', title1: '慢慢來，', title2: '比較快', cup: '里長盃敬老競速大賽', go: '報名參賽',
+    rankA: '第', rankB: '名', left: '左轉', right: '右轉', use: '使用道具', drift: '甩尾', item: '道具', mute: '關聲音', unmute: '開聲音', pause: '暫停',
+    back: '上一步', rest: '喝口茶，休息一下', paused: '比賽暫停中，其他人也在等你。', change: '換人換車', resume: '繼續比賽', again: '再比一次',
+    who: '今天誰上場？', which: n => `${n}要騎哪一台？`, age: (n, a) => `${n}，${a} 歲`, toRide: '選好了，去挑車', start: '出發比賽',
+    stat: { speed: '極速', accel: '起步', turn: '轉彎', weight: '耐撞' }, skill: '專長', plus: { drift: '甩尾蓄力快四成', boost: '加速時間多三成半' },
+    helpTouch: '車子會自己往前跑<br>轉彎時按住「甩尾」，放開就加速', helpKeys: '車子會自己往前跑，用 ← → 轉彎<br>轉彎時按住空白鍵甩尾，放開就加速；按 E 用道具',
+    goNow: '衝！', pad: '踩到「慢」，反而更快！', last: '最後一圈！', lapN: n => `第 ${n} 圈`, laps: '圈', place: n => `第 ${n} 名`,
+    win: n => `${n}奪冠！`, ended: (n, k) => `${n}跑了第 ${k} 名`, newBest: t => `刷新個人最佳：${t}。`, best: t => `個人最佳：${t}。`,
+    prize: ['里長親自頒發電鍋一只。', '沙拉油兩桶，提回家小心腰。', '衛生紙一大串，全家都開心。', '洗碗精一瓶，實用最重要。', '毛巾一條，擦擦汗再來。', '參加獎肥皂一塊，人平安就好。'],
+    fatal: '載入不到 3D 程式庫，請確認已連上網路，再重新整理。',
+    names: Object.fromEntries([...PEOPLE, ...RIDES].map(o => [o.id, [o.name, o.desc]])), items: Object.fromEntries(Object.keys(ITEMS).map(k => [k, [ITEMS[k].name, ITEM_TIP[k]]])), lines: { ...LINES },
+  },
+  ja: {
+    html: 'ja', other: '中文', doc: '急がば回れ', title1: '急がば', title2: '回れ！', cup: '町内会長杯 敬老グランプリ', go: 'エントリー',
+    rankA: '', rankB: '位', left: '左に曲がる', right: '右に曲がる', use: 'アイテムを使う', drift: 'ドリフト', item: 'アイテム', mute: '音を消す', unmute: '音を出す', pause: '一時停止',
+    back: '戻る', rest: 'お茶でも飲んで、ひと休み', paused: 'レースは一時停止中。みんな待ってますよ。', change: '選び直す', resume: '再開する', again: 'もう一度',
+    who: '今日は誰が走る？', which: n => `${n}は何に乗る？`, age: (n, a) => `${n}（${a}歳）`, toRide: '決定！乗り物を選ぶ', start: 'レース開始',
+    stat: { speed: '最高速', accel: '加速', turn: '曲がり', weight: '頑丈さ' }, skill: '特技', plus: { drift: 'ドリフトが4割早くたまる', boost: 'ダッシュが3割半長く続く' },
+    helpTouch: '車は自動で前に進みます<br>曲がりながら「ドリフト」を長押し、離すとダッシュ', helpKeys: '車は自動で前に進みます。← → で曲がる<br>曲がりながらスペース長押しでドリフト、離すとダッシュ。E でアイテム',
+    goNow: 'ゴー！', pad: '「慢（ゆっくり）」なのに速い！', last: 'ファイナルラップ！', lapN: n => `${n}周目`, laps: '周', place: n => `${n}位`,
+    win: n => `${n}、優勝！`, ended: (n, k) => `${n}は${k}位でした`, newBest: t => `自己ベスト更新：${t}`, best: t => `自己ベスト：${t}`,
+    prize: ['町内会長から炊飯器が贈られます。', 'サラダ油2本。持ち帰るとき、腰に気をつけて。', 'トイレットペーパー1パック。家族みんな大喜び。', '食器用洗剤1本。実用的なのが一番。', 'タオル1枚。汗をふいて、また来てね。', '参加賞の石けん1個。無事に帰れたら、それで十分。'],
+    fatal: '3Dライブラリを読み込めません。ネット接続を確認して、ページを再読み込みしてください。',
+    names: {
+      chun: ['春枝ばあ', '市場の買い物で負けなし。どんな人混みもすり抜ける。曲がるのが得意。'], tu: ['阿土じい', '畑仕事ひとすじ50年、体は頑丈。ぶつかっても強く、すぐ立ち直る。'],
+      yue: ['月霞ばあ', '公園ダンスのリーダーで、リズム感は抜群。ドリフトが早くたまる。'], huo: ['火旺じい', '元バス運転手。街の道はぜんぶ頭の中。最高速が人より高い。'],
+      zhu: ['阿珠ばあ', '編み物中に見えて、実は青信号を待っている。スタートは誰よりも速い。'], guo: ['国雄じい', 'ハワイ帰りでごきげん。ダッシュが人より長く続く。'],
+      scooter: ['シニアカー', '日よけと買い物かご付き、ご近所の定番。四輪で安定、ぶつかっても動じない。'], ebike: ['電動バイク', 'こがなくても走り、最高速は一番。車体が軽く、衝突に弱い。'],
+      chair: ['電動車いす', 'レバーを倒せばすぐ曲がる。コーナーが一番きれい。'], trike: ['荷台三輪車', '荷台は野菜でいっぱい、走りはどっしり。早めに曲がるのがコツ。'], walker: ['歩行器', 'モーターなし、頼りは自分の足だけ。なぜかスタートが速い。'],
+    },
+    items: { drink: ['栄養ドリンク', '一気にダッシュ'], slipper: ['サンダル', '前の人に投げる'], cabbage: ['キャベツ', '後ろに落とす'], charm: ['お守り', '攻撃を1回防ぐ'], speaker: ['スピーカー', '近くの人が踊り出す'] },
+    lines: {
+      boost: ['行くぞー！', 'つかまってな！', 'どいたどいた！', 'これがスピードよ！'], hit: ['なんてこった！', '腰が、腰が！', '失礼なやつだね！', 'あいたたた！'],
+      pass: ['ちょいと失礼！', '若いの、ごゆっくり！', 'お先に！', '席を取っとくよ！'], dance: ['この曲、踊れるよ！', '左にくるっと～', '体が勝手に…'],
+      bump: ['押すんじゃないよ！', '免許は誰にもらった！', '前を見な！'], block: ['神様のおかげ！'],
+    },
+  },
+};
+let lang = new URLSearchParams(location.search).get('lang'), T;
+if (!TEXT[lang]) { try { lang = localStorage.getItem('slowfast.lang'); } catch {} }
+if (!TEXT[lang]) lang = /^ja/i.test(navigator.language) ? 'ja' : 'zh';
+function applyLang() {
+  T = TEXT[lang]; document.documentElement.lang = T.html; document.title = T.doc;
+  document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[e.dataset.t]); document.querySelectorAll('[data-label]').forEach(e => e.setAttribute('aria-label', T[e.dataset.label]));
+  const b = document.getElementById('lang'); b.textContent = T.other; b.lang = TEXT[lang === 'zh' ? 'ja' : 'zh'].html; delete document.getElementById('item').dataset.k;
+  for (const o of [...PEOPLE, ...RIDES]) [o.name, o.desc] = T.names[o.id];
+  for (const k in ITEMS) [ITEMS[k].name, ITEM_TIP[k]] = T.items[k];
+  Object.assign(LINES, T.lines);
+}
+applyLang();
+
 let THREE;
 try { THREE = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'); }
-catch (e) { const f = document.getElementById('fatal'); f.hidden = false; f.textContent = '載入不到 3D 程式庫，請確認已連上網路，再重新整理。'; throw e; }
+catch (e) { const f = document.getElementById('fatal'); f.hidden = false; f.textContent = T.fatal; throw e; }
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
@@ -690,12 +750,12 @@ function stepCar(c, dt) {
   if (Math.abs(c.d) > W) { const e = at(c.s, Math.sign(c.d) * W), o2 = wrapPi(c.h - e.h), into = -o2 * Math.sign(c.d); c.x = e.x; c.z = e.z; c.d = Math.sign(c.d) * W; if (into > .05) { c.v *= 1 - Math.min(C.wallLoss, into * .5) * (c.bumpT ? .12 : 1); c.h -= o2 * Math.min(1, dt * 9); if (!c.bumpT && into > .2) { c.bumpT = .45; puff(c.x, c.y + .5, c.z, '#ffe6b0', 5, 3, 3); if (c.human) { snd.play('bump'); G.shake = .3; } } } }
   c.y = at(c.s).y + (Math.abs(c.d) > C.roadHalf ? .17 : .02);
   /* 吃東西、踩東西 */
-  for (const p of PADS) if (!c.padT && Math.abs(dS(p.s, c.s)) < 3.4 && Math.abs(p.d - c.d) < 2.2) { c.padT = 1; boost(c, c.human ? 1.15 : .8); if (c.human && !G.padTip) { G.padTip = 1; msg('踩到「慢」，反而更快！', 2); } }
+  for (const p of PADS) if (!c.padT && Math.abs(dS(p.s, c.s)) < 3.4 && Math.abs(p.d - c.d) < 2.2) { c.padT = 1; boost(c, c.human ? 1.15 : .8); if (c.human && !G.padTip) { G.padTip = 1; msg(T.pad, 2); } }
   for (const b of boxes) if (b.t <= 0 && Math.abs(dS(b.s, c.s)) < 1.4 && Math.abs(b.d - c.d) < 1.35) { b.t = 4; b.m.visible = false; puff(b.p.x, b.p.y + 1, b.p.z, pickOf(['#d3312b', '#1d4f9e', '#12805a']), 9, 4, 4, .2); if (!c.item && !c.done) { const k = c.rank <= 1 ? ['cabbage', 'cabbage', 'charm', 'drink'] : c.rank <= 3 ? ['slipper', 'slipper', 'drink', 'charm', 'cabbage', 'speaker'] : ['drink', 'drink', 'slipper', 'speaker', 'speaker']; c.item = pickOf(k); c.roll = .7; c.use = 1.2 + Math.random() * 4; if (c.human) snd.play('bag'); } }
   for (const o of cones) if (!o.t && Math.hypot(o.p.x - c.x, o.p.z - c.z) < .85) { o.t = 6; o.vx = Math.sin(c.h) * c.v * .8; o.vz = Math.cos(c.h) * c.v * .8; o.vy = 6; if (!c.boost) c.v *= C.coneKeep; if (c.human) snd.play('bump'); }
   for (const o of drops) if (o.t > 0 && o.t < 44.6 && Math.hypot(o.x - c.x, o.z - c.z) < 1.1) { o.t = 0; puff(o.x, c.y + .5, o.z, '#94c563', 12, 4, 5, .22, .7); hurt(c); }
   /* 圈數 */
-  const lap = Math.floor(c.prog / L); if (lap > c.lap && !c.done) { c.lap = lap; c.lapT.push(G.t); if (lap >= C.laps && G.phase === 'race') { c.done = G.t; if (c.human) finish(); } else if (c.human && G.phase === 'race') { snd.play('lap'); msg(lap === C.laps - 1 ? '最後一圈！' : `第 ${lap + 1} 圈`, 1.6); } }
+  const lap = Math.floor(c.prog / L); if (lap > c.lap && !c.done) { c.lap = lap; c.lapT.push(G.t); if (lap >= C.laps && G.phase === 'race') { c.done = G.t; if (c.human) finish(); } else if (c.human && G.phase === 'race') { snd.play('lap'); msg(lap === C.laps - 1 ? T.last : T.lapN(lap + 1), 1.6); } }
 }
 function pose(c, dt) {
   const { k } = c, a = at(c.s + .9).y - at(c.s - .9).y, T = G.time || 0; k.g.position.set(c.x, c.y, c.z);
@@ -741,33 +801,32 @@ let msgT = 0; function msg(t, s) { $('msg').textContent = t; $('msg').hidden = f
 const mm = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 const mapBg = cv(340, 340, g => { const f = p => [30 + (p.x + 5) * .9, 172 + p.z * .9]; g.lineJoin = 'round'; for (const [w, c] of [[20, '#1c2233'], [11, '#fff']]) { g.lineWidth = w; g.strokeStyle = c; g.beginPath(); track.P.forEach((p, i) => i ? g.lineTo(...f(p)) : g.moveTo(...f(p))); g.closePath(); g.stroke(); } g.fillStyle = '#d3312b'; g.fillRect(...f({ x: -14, z: -2 }), 18, 7); });
 function drawHud() {
-  const c = G.me; $('rankN').textContent = c.rank; $('lap').textContent = `${Math.min(CONFIG.laps, Math.max(1, c.lap + 1))}/${CONFIG.laps} 圈　${mm(G.t)}`; $('spd').textContent = Math.round(c.v * 3.6);
-  const b = $('item'), key = c.item ? (c.roll > 0 ? 'roll' + Math.floor(c.roll * 12) : c.item) : ''; if (b.dataset.k !== key) { b.dataset.k = key; b.classList.toggle('has', !!c.item && c.roll <= 0); const i = c.item ? (c.roll > 0 ? Object.keys(ITEMS)[Math.floor(c.roll * 12) % 5] : c.item) : ''; b.innerHTML = i ? `<img src="${PIC[i]}" alt="">${c.roll > 0 ? '' : ITEMS[i].name}` : '道具'; if (c.item && c.roll <= 0 && !(G.tips ||= {})[i]) { G.tips[i] = 1; msg(`${ITEMS[i].name}：${ITEM_TIP[i]}`, 2.2); } }
+  const c = G.me; $('rankN').textContent = c.rank; $('lap').textContent = `${Math.min(CONFIG.laps, Math.max(1, c.lap + 1))}/${CONFIG.laps} ${T.laps}　${mm(G.t)}`; $('spd').textContent = Math.round(c.v * 3.6);
+  const b = $('item'), key = c.item ? (c.roll > 0 ? 'roll' + Math.floor(c.roll * 12) : c.item) : ''; if (b.dataset.k !== key) { b.dataset.k = key; b.classList.toggle('has', !!c.item && c.roll <= 0); const i = c.item ? (c.roll > 0 ? Object.keys(ITEMS)[Math.floor(c.roll * 12) % 5] : c.item) : ''; b.innerHTML = i ? `<img src="${PIC[i]}" alt="">${c.roll > 0 ? '' : ITEMS[i].name}` : T.item; if (c.item && c.roll <= 0 && !(G.tips ||= {})[i]) { G.tips[i] = 1; msg(`${ITEMS[i].name}：${ITEM_TIP[i]}`, 2.2); } }
   const g = $('map').getContext('2d'); g.clearRect(0, 0, 340, 340); g.drawImage(mapBg, 0, 0); const dot = (x, z, r, col) => { g.beginPath(); g.arc(30 + (x + 5) * .9, 172 + z * .9, r, 0, 7); g.fillStyle = col; g.fill(); g.lineWidth = 4; g.strokeStyle = '#1c2233'; g.stroke(); }; { const p = truck.p; dot(p.x, p.z, 7, '#f2b81e'); } for (const o of G.cars) if (o !== c) dot(o.x, o.z, 9, o.p.c); dot(c.x, c.z, 14, '#ff3b30');
   $('lines').style.opacity = c.boost ? .75 : 0;
 }
 function drawSays(dt) { for (let i = says.length; i--;) { const o = says[i]; o.t -= dt; _v.set(o.c.x, o.c.y + o.c.k.headY + .75, o.c.z).project(camera); if (o.t <= 0 || !G.cars.includes(o.c)) { o.e.remove(); says.splice(i, 1); continue; } o.e.hidden = _v.z > 1; const w = o.e.offsetWidth, x = clamp((_v.x + 1) / 2 * innerWidth - w / 2, 8, innerWidth - w - 8); o.e.style.transform = `translate(${x}px,${(1 - _v.y) / 2 * innerHeight - 44}px)`; } }
-const STAT = [['speed', '極速'], ['accel', '起步'], ['turn', '轉彎'], ['weight', '耐撞']], PLUS = { drift: '甩尾蓄力快四成', boost: '加速時間多三成半' };
 function drawPick() {
-  const p1 = G.step === 0, list = p1 ? PEOPLE : RIDES, cur = p1 ? G.person : G.ride, p = PEOPLE[G.person], r = RIDES[G.ride]; $('pickT').textContent = p1 ? '今天誰上場？' : `${p.name}要騎哪一台？`; $('grid').innerHTML = '';
+  const p1 = G.step === 0, list = p1 ? PEOPLE : RIDES, cur = p1 ? G.person : G.ride, p = PEOPLE[G.person], r = RIDES[G.ride]; $('pickT').textContent = p1 ? T.who : T.which(p.name); $('grid').innerHTML = ''; $('grid').classList.toggle('five', !p1);
   list.forEach((o, i) => { const b = document.createElement('button'); b.className = 'opt'; b.setAttribute('aria-pressed', i === cur); b.innerHTML = `<img src="${PIC[o.id]}" alt="">${o.name}`; b.onclick = () => { if (p1) G.person = i; else G.ride = i; snd.start(); snd.play('ready'); showcase(); drawPick(); }; $('grid').append(b); });
-  $('who').textContent = p1 ? `${p.name}，${p.age} 歲` : r.name; $('desc').textContent = p1 ? p.desc : r.desc; $('bars').hidden = p1; $('next').textContent = p1 ? '選好了，去挑車' : '出發比賽';
-  $('bars').innerHTML = STAT.map(([k, n]) => `<span>${n}</span><i>${Array.from({ length: 6 }, (_, j) => `<u class="${j < r[k] ? 'on' : j === r[k] && p.plus === k ? 'plus' : ''}"></u>`).join('')}</i>`).join('') + (PLUS[p.plus] ? `<span>專長</span><span>${PLUS[p.plus]}</span>` : '');
+  $('who').textContent = p1 ? T.age(p.name, p.age) : r.name; $('desc').textContent = p1 ? p.desc : r.desc; $('bars').hidden = p1; $('next').textContent = p1 ? T.toRide : T.start;
+  $('bars').innerHTML = Object.entries(T.stat).map(([k, n]) => `<span>${n}</span><i>${Array.from({ length: 6 }, (_, j) => `<u class="${j < r[k] ? 'on' : j === r[k] && p.plus === k ? 'plus' : ''}"></u>`).join('')}</i>`).join('') + (T.plus[p.plus] ? `<span>${T.skill}</span><span>${T.plus[p.plus]}</span>` : '');
 }
 function showcase() { clearCars(); G.show = makeCar(G.person, G.ride, 0, true); const a = at(-9, 0); Object.assign(G.show, { x: a.x, z: a.z, s: a.s, d: 0 }); G.cars.push(G.show); pose(G.show, 0); }
-function show(ph) { G.phase = ph; document.body.classList.toggle('picking', ph === 'pick'); for (const [id, on] of [['title', ph === 'title'], ['pick', ph === 'pick'], ['hud', ph === 'count' || ph === 'race'], ['pauseB', ph === 'count' || ph === 'race'], ['end', false], ['big', false], ['help', ph === 'count'], ['msg', false], ['pause', false]]) $(id).hidden = !on; $('lines').style.opacity = 0; G.paused = false; if (ph === 'title' || ph === 'pick') { for (const o of says) o.e.remove(); says.length = 0; } }
+function show(ph) { G.phase = ph; document.body.classList.toggle('picking', ph === 'pick'); for (const [id, on] of [['title', ph === 'title'], ['pick', ph === 'pick'], ['hud', ph === 'count' || ph === 'race'], ['pauseB', ph === 'count' || ph === 'race'], ['end', false], ['big', false], ['help', ph === 'count'], ['lang', ph === 'title' || ph === 'pick'], ['msg', false], ['pause', false]]) $(id).hidden = !on; $('lines').style.opacity = 0; G.paused = false; if (ph === 'title' || ph === 'pick') { for (const o of says) o.e.remove(); says.length = 0; } }
 function toTitle() { setup(false); show('title'); snd.engine(0, false); }
 function toPick(step = 0) { setup(false); G.me = null; G.step = step; G.showT = G.time; show('pick'); showcase(); drawPick(); snd.engine(0, false); snd.music(false); }
-function toRace() { setup(true); show('count'); G.count = 4.6; cam.h = G.me.h; cam.a = 0; for (const k in input) input[k] = 0; $('help').innerHTML = document.body.classList.contains('touch') ? '車子會自己往前跑<br>轉彎時按住「甩尾」，放開就加速' : '車子會自己往前跑，用 ← → 轉彎<br>轉彎時按住空白鍵甩尾，放開就加速；按 E 用道具'; snd.music(false); }
+function toRace() { setup(true); show('count'); G.count = 4.6; cam.h = G.me.h; cam.a = 0; for (const k in input) input[k] = 0; $('help').innerHTML = document.body.classList.contains('touch') ? T.helpTouch : T.helpKeys; snd.music(false); }
 function finish() {
-  snd.play('win'); snd.music(false); $('big').textContent = `第 ${G.cars.filter(c => c.done).length} 名`; $('big').hidden = false; $('big').classList.remove('hit'); void $('big').offsetWidth; $('big').classList.add('hit'); G.endT = 2.2; G.phase = 'end'; $('hud').hidden = $('pauseB').hidden = true; $('lines').style.opacity = 0;
+  snd.play('win'); snd.music(false); $('big').textContent = T.place(G.cars.filter(c => c.done).length); $('big').hidden = false; $('big').classList.remove('hit'); void $('big').offsetWidth; $('big').classList.add('hit'); G.endT = 2.2; G.phase = 'end'; $('hud').hidden = $('pauseB').hidden = true; $('lines').style.opacity = 0;
 }
 function results() {
   const c = G.me, rows = [...G.cars].map(o => ({ o, t: o.done || G.t + (CONFIG.laps * L - o.prog) / (o.top * .96) })).sort((a, b) => a.t - b.t), n = rows.findIndex(r => r.o === c) + 1; $('big').hidden = true; let best = 0; try { best = +localStorage.getItem('slowfast.best') || 0; if (!best || c.done < best) localStorage.setItem('slowfast.best', c.done); } catch {}
-  $('endT').textContent = n === 1 ? `${c.p.name}奪冠！` : `${c.p.name}跑了第 ${n} 名`; $('prize').textContent = ['里長親自頒發電鍋一只。', '沙拉油兩桶，提回家小心腰。', '衛生紙一大串，全家都開心。', '洗碗精一瓶，實用最重要。', '毛巾一條，擦擦汗再來。', '參加獎肥皂一塊，人平安就好。'][n - 1] + (best && c.done < best ? `刷新個人最佳：${mm(c.done)}。` : best ? `個人最佳：${mm(Math.min(best, c.done))}。` : '');
+  $('endT').textContent = n === 1 ? T.win(c.p.name) : T.ended(c.p.name, n); $('prize').textContent = T.prize[n - 1] + (best && c.done < best ? T.newBest(mm(c.done)) : best ? T.best(mm(Math.min(best, c.done))) : '');
   $('board').innerHTML = rows.map((r, i) => `<li class="${r.o === c ? 'me' : ''}"><span>${i + 1}</span><img src="${PIC[r.o.p.id]}" alt=""><span>${r.o.p.name} <small>${r.o.r.name}</small></span><span>${mm(r.t)}</span></li>`).join(''); $('end').hidden = false; $('again').focus({ preventScroll: true });
 }
-function pause(on) { if (G.phase !== 'race' && G.phase !== 'count') return; G.paused = on; $('pause').hidden = !on; $('prize2').textContent = on ? '比賽暫停中，其他人也在等你。' : ''; if (on) { snd.engine(0, false); snd.music(false); $('resume').focus({ preventScroll: true }); for (const k in input) input[k] = 0; } else if (G.phase === 'race') snd.music(true); }
+function pause(on) { if (G.phase !== 'race' && G.phase !== 'count') return; G.paused = on; $('pause').hidden = !on; $('prize2').textContent = on ? T.paused : ''; if (on) { snd.engine(0, false); snd.music(false); $('resume').focus({ preventScroll: true }); for (const k in input) input[k] = 0; } else if (G.phase === 'race') snd.music(true); }
 
 /* ===== 操作 ===== */
 const KEYS = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowDown: 'brake', KeyS: 'brake', Space: 'drift', ShiftLeft: 'drift', ShiftRight: 'drift' };
@@ -780,14 +839,15 @@ addEventListener('contextmenu', e => e.preventDefault());
 $('item').addEventListener('pointerdown', e => { e.preventDefault(); if (G.phase === 'race' && !G.paused) useItem(G.me); });
 $('go').onclick = () => { snd.start(); toPick(0); }; $('next').onclick = () => { snd.start(); if (G.step === 0) { G.step = 1; drawPick(); } else toRace(); }; $('back').onclick = () => { if (G.step) { G.step = 0; drawPick(); } else toTitle(); };
 $('again').onclick = () => toRace(); $('change').onclick = $('quit').onclick = () => toPick(0); $('resume').onclick = () => pause(false); $('pauseB').onclick = () => pause(true);
-const muteT = () => $('mute').textContent = snd.muted ? '開聲音' : '關聲音'; $('mute').onclick = () => { snd.start(); snd.toggle(); muteT(); }; muteT();
+const muteT = () => $('mute').textContent = snd.muted ? T.unmute : T.mute; $('mute').onclick = () => { snd.start(); snd.toggle(); muteT(); }; muteT();
+$('lang').onclick = () => { lang = lang === 'zh' ? 'ja' : 'zh'; try { localStorage.setItem('slowfast.lang', lang); } catch {} const u = new URL(location.href); if (u.searchParams.has('lang')) { u.searchParams.set('lang', lang); try { history.replaceState(null, '', u); } catch {} } applyLang(); muteT(); if (G.phase === 'pick') drawPick(); };
 addEventListener('blur', () => { for (const k in input) input[k] = 0; }); document.addEventListener('visibilitychange', () => { if (document.hidden) pause(true); });
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); } addEventListener('resize', resize); resize();
 
 /* ===== 主迴圈 ===== */
 function tick(dt) {
   if (!G.paused) {
-    if (G.phase === 'count') { const a = Math.ceil(G.count - .6); G.count -= dt; const b = Math.ceil(G.count - .6), e = $('big'); if (a !== b && b >= 0 && b <= 3) { e.hidden = false; e.textContent = b || '衝！'; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); snd.play(b ? 'beep' : 'go'); } if (b <= 0) { G.phase = 'race'; $('help').hidden = true; G.goT = .8; snd.music(true); } }
+    if (G.phase === 'count') { const a = Math.ceil(G.count - .6); G.count -= dt; const b = Math.ceil(G.count - .6), e = $('big'); if (a !== b && b >= 0 && b <= 3) { e.hidden = false; e.textContent = b || T.goNow; e.classList.remove('hit'); void e.offsetWidth; e.classList.add('hit'); snd.play(b ? 'beep' : 'go'); } if (b <= 0) { G.phase = 'race'; $('help').hidden = true; G.goT = .8; snd.music(true); } }
     if (G.goT > 0 && (G.goT -= dt) <= 0) $('big').hidden = true;
     if (G.phase === 'end' && G.endT > 0 && (G.endT -= dt) <= 0) results();
     if (msgT > 0 && (msgT -= dt) <= 0) $('msg').hidden = true;
